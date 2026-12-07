@@ -47,6 +47,12 @@ try {
       credentials: true,
     },
     allowEIO3: true,
+    // `cors` only covers HTTP polling; browsers don't apply it to WebSockets,
+    // so also reject other origins at the handshake
+    allowRequest: (req, callback) => {
+      const allowed = process.env.CORS_ORIGIN;
+      callback(null, !allowed || req.headers.origin === allowed);
+    },
   });
 
   io.on("connection", (socket) => {
